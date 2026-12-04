@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Volume2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { LogOut, Volume2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
-import { Input, Select } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { useCandidate } from '../../store/useCandidate';
 import {
@@ -14,10 +15,8 @@ import {
 import { isSttSupported } from '../../services/speech/sttService';
 
 export default function SettingsPage() {
-  const { candidateId, updateCandidateId, settings, updateSettings } = useCandidate();
-  const [profileInput, setProfileInput] = useState(candidateId);
-  const [profileError, setProfileError] = useState('');
-  const [savedBanner, setSavedBanner] = useState('');
+  const navigate = useNavigate();
+  const { user, logout, settings, updateSettings } = useCandidate();
   const [voices, setVoices] = useState(() => getAvailableVoices());
 
   const ttsSupported = isTtsSupported();
@@ -34,23 +33,14 @@ export default function SettingsPage() {
     };
   }, [ttsSupported]);
 
-  const handleSaveProfile = (e) => {
-    e.preventDefault();
-    const trimmed = profileInput.trim();
-    if (!/^[a-zA-Z0-9._:@-]{1,100}$/.test(trimmed)) {
-      setProfileError('Use 1–100 characters (letters, numbers, ., _, :, @, -).');
-      return;
-    }
-    setProfileError('');
-    updateCandidateId(trimmed);
-    setSavedBanner('Candidate profile updated. Session history refreshed.');
-  };
-
   const handleTestVoice = () => {
-    speakText('Hello. Welcome to your technical mock interview. Take your time and explain your reasoning clearly.', {
-      rate: settings.speechRate,
-      preferredVoiceUri: settings.preferredVoiceUri,
-    });
+    speakText(
+      'Hello. Welcome to your technical mock interview. Take your time and explain your reasoning clearly.',
+      {
+        rate: settings.speechRate,
+        preferredVoiceUri: settings.preferredVoiceUri,
+      }
+    );
   };
 
   return (
@@ -60,40 +50,50 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
-          Manage your candidate identity header and browser voice preferences.
+          View your authenticated account profile and configure browser voice preferences.
         </p>
       </header>
 
-      {savedBanner && (
-        <div
-          role="status"
-          className="flex items-center gap-2.5 p-3.5 rounded-lg bg-[var(--color-success-light)] border border-[var(--color-success)]/20 text-[14px] text-[var(--color-success)]"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{savedBanner}</span>
-        </div>
-      )}
-
-      {/* Candidate Identity */}
+      {/* Account Information */}
       <Card>
         <CardHeader>
-          <CardTitle>Candidate Profile</CardTitle>
+          <CardTitle>Account Details</CardTitle>
           <CardDescription>
-            Sent via the X-Candidate-Id header to isolate your sessions on the backend.
+            Your sessions, transcripts, and reports are isolated to this authenticated account.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSaveProfile} className="space-y-4">
-            <Input
-              id="candidate-id-input"
-              label="Candidate Identifier"
-              value={profileInput}
-              onChange={(e) => setProfileInput(e.target.value)}
-              error={profileError}
-              hint="Switching identifiers changes which candidate sessions are visible."
-            />
-            <Button type="submit">Save Profile</Button>
-          </form>
+        <CardContent className="space-y-4">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
+            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
+              <dt className="text-[12px] text-[var(--color-text-secondary)]">User Name</dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+                {user?.username || '—'}
+              </dd>
+            </div>
+            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
+              <dt className="text-[12px] text-[var(--color-text-secondary)]">Email</dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+                {user?.email || '—'}
+              </dd>
+            </div>
+            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
+              <dt className="text-[12px] text-[var(--color-text-secondary)]">Phone Number</dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+                {user?.phoneNumber || '—'}
+              </dd>
+            </div>
+          </dl>
+
+          <Button
+            variant="dangerOutline"
+            onClick={() => {
+              logout();
+              navigate('/login', { replace: true });
+            }}
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Log Out
+          </Button>
         </CardContent>
       </Card>
 

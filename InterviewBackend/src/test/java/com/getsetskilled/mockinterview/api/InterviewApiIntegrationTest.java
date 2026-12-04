@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,8 +28,6 @@ import org.springframework.test.web.servlet.MvcResult;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class InterviewApiIntegrationTest {
-
-    private static final String CANDIDATE_HEADER = "X-Candidate-Id";
 
     @Autowired
     private MockMvc mockMvc;
@@ -42,11 +41,34 @@ class InterviewApiIntegrationTest {
     @Autowired
     private AnswerEvaluationProcessor evaluationProcessor;
 
+    private String registerAndGetBearer(String username, String email) throws Exception {
+        String body = String.format("""
+                {
+                  "username": "%s",
+                  "email": "%s",
+                  "phoneNumber": "9876543210",
+                  "password": "Password123!"
+                }
+                """, username, email);
+
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        return "Bearer " + objectMapper.readTree(result.getResponse().getContentAsString())
+                .path("data").path("accessToken").asText();
+    }
+
     @Test
-    void shouldRequireCandidateHeaderAndEnforceOwnership() throws Exception {
+    void shouldRequireAuthenticationAndEnforceOwnership() throws Exception {
         mockMvc.perform(get("/api/v1/sessions"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED_CANDIDATE"));
+
+        String aliceToken = registerAndGetBearer("Alice", "alice-own@example.com");
+        String bobToken = registerAndGetBearer("Bob", "bob-own@example.com");
 
         String createBody = """
                 {
@@ -58,7 +80,7 @@ class InterviewApiIntegrationTest {
                 """;
 
         MvcResult createResult = mockMvc.perform(post("/api/v1/sessions")
-                        .header(CANDIDATE_HEADER, "alice-1")
+                        .header(HttpHeaders.AUTHORIZATION, aliceToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody))
                 .andExpect(status().isCreated())
@@ -72,13 +94,15 @@ class InterviewApiIntegrationTest {
 
         // Another candidate cannot access Alice's session
         mockMvc.perform(get("/api/v1/sessions/{sessionId}", sessionId)
-                        .header(CANDIDATE_HEADER, "bob-2"))
+                        .header(HttpHeaders.AUTHORIZATION, bobToken))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN_SESSION_ACCESS"));
     }
 
     @Test
     void shouldValidatePayloadsCleanly() throws Exception {
+        String token = registerAndGetBearer("Alice Val", "alice-val@example.com");
+
         String invalidCreateBody = """
                 {
                   "topics": [],
@@ -89,7 +113,7 @@ class InterviewApiIntegrationTest {
                 """;
 
         mockMvc.perform(post("/api/v1/sessions")
-                        .header(CANDIDATE_HEADER, "alice-validation")
+                        .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidCreateBody))
                 .andExpect(status().isBadRequest())
@@ -99,7 +123,7 @@ class InterviewApiIntegrationTest {
 
     @Test
     void shouldExecuteFullEndToEndInterviewFlowAndExposeHealthAndOpenApi() throws Exception {
-        String candidate = "alice-e2e";
+        String token = registerAndGetBearer("Alice E2E", "alice-e2e@example.com");
         String createBody = """
                 {
                   "topics": ["Java", "SQL"],
@@ -110,7 +134,7 @@ class InterviewApiIntegrationTest {
                 """;
 
         MvcResult createResult = mockMvc.perform(post("/api/v1/sessions")
-                        .header(CANDIDATE_HEADER, candidate)
+                        .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody))
                 .andExpect(status().isCreated())
@@ -121,20 +145,20 @@ class InterviewApiIntegrationTest {
 
         // Start session
         mockMvc.perform(post("/api/v1/sessions/{sessionId}/start", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("IN_PROGRESS"));
 
         // Fetch paginated questions
         mockMvc.perform(get("/api/v1/sessions/{sessionId}/questions?page=0&size=5", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content", hasSize(2)))
                 .andExpect(jsonPath("$.data.totalElements").value(2));
 
         // Get current question (#1)
         MvcResult q1Result = mockMvc.perform(get("/api/v1/sessions/{sessionId}/questions/current", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.questionOrder").value(1))
                 .andReturn();
@@ -152,7 +176,7 @@ class InterviewApiIntegrationTest {
                 """, q1Id);
 
         MvcResult answerResult = mockMvc.perform(post("/api/v1/sessions/{sessionId}/answers", sessionId)
-                        .header(CANDIDATE_HEADER, candidate)
+                        .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(answerBody))
                 .andExpect(status().isCreated())
@@ -165,7 +189,7 @@ class InterviewApiIntegrationTest {
 
         // Idempotent replay returns 200 OK with same answerId
         mockMvc.perform(post("/api/v1/sessions/{sessionId}/answers", sessionId)
-                        .header(CANDIDATE_HEADER, candidate)
+                        .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(answerBody))
                 .andExpect(status().isOk())
@@ -173,7 +197,7 @@ class InterviewApiIntegrationTest {
 
         // Get current question (#2) and skip it
         MvcResult q2Result = mockMvc.perform(get("/api/v1/sessions/{sessionId}/questions/current", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.questionOrder").value(2))
                 .andReturn();
@@ -181,13 +205,13 @@ class InterviewApiIntegrationTest {
                 .path("data").path("id").asText());
 
         mockMvc.perform(post("/api/v1/sessions/{sessionId}/questions/{questionId}/skip", sessionId, q2Id)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.sessionStatus").value("EVALUATION_PENDING"));
 
         // Report before evaluation completes returns 409 Conflict
         mockMvc.perform(get("/api/v1/sessions/{sessionId}/report", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isConflict());
 
         // Process queued evaluation jobs deterministically via MockAnswerEvaluator
@@ -198,7 +222,7 @@ class InterviewApiIntegrationTest {
 
         // Check evaluation status
         mockMvc.perform(get("/api/v1/sessions/{sessionId}/evaluation-status", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.sessionStatus").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.completedJobs").value(1))
@@ -206,14 +230,14 @@ class InterviewApiIntegrationTest {
 
         // Fetch answer detail with completed evaluation
         mockMvc.perform(get("/api/v1/sessions/{sessionId}/answers/{answerId}", sessionId, answer1Id)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.evaluation.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.evaluation.evaluatorProvider").value("mock-evaluator"));
 
         // Fetch final report
         mockMvc.perform(get("/api/v1/sessions/{sessionId}/report", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.answeredCount").value(1))
                 .andExpect(jsonPath("$.data.skippedCount").value(1))
@@ -221,7 +245,7 @@ class InterviewApiIntegrationTest {
 
         // List paginated sessions for candidate
         mockMvc.perform(get("/api/v1/sessions?page=0&size=10", sessionId)
-                        .header(CANDIDATE_HEADER, candidate))
+                        .header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content", hasSize(1)));
 
@@ -232,5 +256,6 @@ class InterviewApiIntegrationTest {
         MvcResult openApiResult = mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andReturn();
         JsonNode openApiJson = objectMapper.readTree(openApiResult.getResponse().getContentAsString());
         org.assertj.core.api.Assertions.assertThat(openApiJson.path("paths").has("/api/v1/sessions")).isTrue();
+        org.assertj.core.api.Assertions.assertThat(openApiJson.path("paths").has("/api/v1/auth/register")).isTrue();
     }
 }

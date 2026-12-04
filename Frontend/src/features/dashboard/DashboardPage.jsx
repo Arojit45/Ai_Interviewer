@@ -23,7 +23,7 @@ import { formatShortDate, getScoreTone } from '../../utils/formatters';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { candidateId } = useCandidate();
+  const { user } = useCandidate();
 
   const sessionsQuery = useSessionsList({ page: 0, size: 20, sort: 'createdAt,desc' });
   const sessions = sessionsQuery.data?.content || [];
@@ -48,7 +48,7 @@ export default function DashboardPage() {
             Dashboard
           </h1>
           <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
-            Signed in as <span className="font-medium text-[var(--color-text-primary)]">{candidateId}</span>
+            Signed in as <span className="font-medium text-[var(--color-text-primary)]">{user?.email || user?.username}</span>
           </p>
         </header>
         <ErrorState
@@ -66,7 +66,7 @@ export default function DashboardPage() {
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
-            Welcome back, {candidateId}
+            Welcome back, {user?.username || 'Candidate'}
           </h1>
           <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
             Practice realistic voice interviews, review transcripts, and track your technical readiness.

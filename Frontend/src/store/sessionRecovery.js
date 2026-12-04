@@ -1,11 +1,11 @@
 const KEYS = {
+  AUTH_TOKEN: 'prepvoice.authToken',
+  AUTH_USER: 'prepvoice.authUser',
   CANDIDATE_ID: 'prepvoice.candidateId',
   ACTIVE_SESSION_ID: 'prepvoice.activeSessionId',
   DRAFT_PREFIX: 'prepvoice.draft.',
   SETTINGS: 'prepvoice.settings',
 };
-
-const DEFAULT_CANDIDATE_ID = import.meta.env.VITE_DEFAULT_CANDIDATE_ID || 'demo-candidate';
 
 const DEFAULT_SETTINGS = {
   autoReadQuestions: true,
@@ -13,27 +13,64 @@ const DEFAULT_SETTINGS = {
   preferredVoiceUri: '',
 };
 
-export function getCandidateId() {
+export function getAuthToken() {
   try {
-    const stored = window.localStorage.getItem(KEYS.CANDIDATE_ID);
-    if (stored && stored.trim()) {
-      return stored.trim();
-    }
+    const token = window.localStorage.getItem(KEYS.AUTH_TOKEN);
+    return token && token.trim() ? token.trim() : null;
   } catch {
-    // Ignore storage errors in restricted environments
+    return null;
   }
-  return DEFAULT_CANDIDATE_ID;
 }
 
-export function setCandidateId(candidateId) {
-  const sanitized = (candidateId || '').trim();
-  if (!sanitized) return DEFAULT_CANDIDATE_ID;
+export function getAuthUser() {
   try {
-    window.localStorage.setItem(KEYS.CANDIDATE_ID, sanitized);
+    const raw = window.localStorage.getItem(KEYS.AUTH_USER);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAuthSession(accessToken, user) {
+  try {
+    if (accessToken) {
+      window.localStorage.setItem(KEYS.AUTH_TOKEN, accessToken);
+    }
+    if (user) {
+      window.localStorage.setItem(KEYS.AUTH_USER, JSON.stringify(user));
+      if (user.id) {
+        window.localStorage.setItem(KEYS.CANDIDATE_ID, user.id);
+      }
+    }
   } catch {
     // Ignore storage errors
   }
-  return sanitized;
+}
+
+export function clearAuthSession() {
+  try {
+    window.localStorage.removeItem(KEYS.AUTH_TOKEN);
+    window.localStorage.removeItem(KEYS.AUTH_USER);
+    window.localStorage.removeItem(KEYS.CANDIDATE_ID);
+    window.localStorage.removeItem(KEYS.ACTIVE_SESSION_ID);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getCandidateId() {
+  const user = getAuthUser();
+  if (user?.id) {
+    return user.id;
+  }
+  try {
+    const stored = window.localStorage.getItem(KEYS.CANDIDATE_ID);
+    return stored && stored.trim() ? stored.trim() : null;
+  } catch {
+    return null;
+  }
 }
 
 export function getActiveSessionId() {

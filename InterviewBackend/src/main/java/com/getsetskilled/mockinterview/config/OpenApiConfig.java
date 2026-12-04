@@ -11,23 +11,22 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    private static final String CANDIDATE_HEADER_SCHEME = "CandidateIdHeader";
+    private static final String BEARER_AUTH_SCHEME = "BearerAuth";
 
     @Bean
-    public OpenAPI mockInterviewOpenApi(AppProperties appProperties) {
-        String headerName = appProperties.security().candidateHeaderName();
+    public OpenAPI mockInterviewOpenApi() {
         return new OpenAPI()
                 .info(new Info()
                         .title("AI Voice Mock Interview API")
                         .version("v1")
                         .description("Modular monolith REST API for AI-powered voice mock interviews, "
-                                + "transcript persistence, durable asynchronous Gemini evaluation, and reporting."))
-                .addSecurityItem(new SecurityRequirement().addList(CANDIDATE_HEADER_SCHEME))
+                                + "JWT user authentication, transcript persistence, durable asynchronous Gemini evaluation, and reporting."))
+                .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH_SCHEME))
                 .components(new Components()
-                        .addSecuritySchemes(CANDIDATE_HEADER_SCHEME, new SecurityScheme()
-                                .type(SecurityScheme.Type.APIKEY)
-                                .in(SecurityScheme.In.HEADER)
-                                .name(headerName)
-                                .description("Demo candidate identity header used for session ownership isolation.")));
+                        .addSecuritySchemes(BEARER_AUTH_SCHEME, new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("JWT Bearer access token returned from /api/v1/auth/register or /api/v1/auth/login")));
     }
 }

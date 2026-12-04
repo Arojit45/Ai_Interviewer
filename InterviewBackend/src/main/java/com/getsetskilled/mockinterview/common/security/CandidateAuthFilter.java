@@ -40,6 +40,9 @@ public class CandidateAuthFilter extends OncePerRequestFilter {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
+        if ("/api/v1/auth/register".equals(path) || "/api/v1/auth/login".equals(path)) {
+            return true;
+        }
         return !path.startsWith("/api/");
     }
 

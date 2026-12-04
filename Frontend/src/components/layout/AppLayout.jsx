@@ -4,8 +4,8 @@ import {
   BarChart3,
   History,
   LayoutDashboard,
+  LogOut,
   Menu,
-  Mic,
   PlayCircle,
   Settings,
   User,
@@ -14,6 +14,7 @@ import {
 import { cn } from '../../utils/formatters';
 import { useCandidate } from '../../store/useCandidate';
 import { getActiveSessionId } from '../../store/sessionRecovery';
+import { BrandLogo } from '../common/BrandLogo';
 import { Button } from '../ui/Button';
 
 const NAV_ITEMS = [
@@ -26,9 +27,14 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { candidateId } = useCandidate();
+  const { user, logout } = useCandidate();
   const navigate = useNavigate();
   const activeSessionId = getActiveSessionId();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   const renderNavLinks = (onNavigate) => (
     <nav aria-label="Main navigation" className="space-y-1">
@@ -57,18 +63,8 @@ export function AppLayout() {
     <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-text-primary)] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-[var(--color-surface)] border-r border-[var(--color-border)]">
-        <div className="px-5 h-16 flex items-center gap-2.5 border-b border-[var(--color-border)]">
-          <div className="h-8 w-8 rounded-lg bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
-            <Mic className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-[15px] font-semibold tracking-tight text-[var(--color-text-primary)] block leading-none">
-              PrepVoice
-            </span>
-            <span className="text-[11px] text-[var(--color-text-secondary)]">
-              AI Interview Studio
-            </span>
-          </div>
+        <div className="px-5 h-16 flex items-center border-b border-[var(--color-border)]">
+          <BrandLogo />
         </div>
 
         <div className="flex-1 px-3 py-5 overflow-y-auto">{renderNavLinks()}</div>
@@ -88,27 +84,35 @@ export function AppLayout() {
           </div>
         )}
 
-        <div className="p-4 border-t border-[var(--color-border)] flex items-center gap-3">
-          <div className="h-9 w-9 rounded-full bg-[var(--color-surface-secondary)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-secondary)] shrink-0">
-            <User className="h-4 w-4" aria-hidden="true" />
+        <div className="p-4 border-t border-[var(--color-border)] space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-[var(--color-primary-light)] border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)] shrink-0">
+              <User className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">
+                {user?.username || 'Candidate'}
+              </p>
+              <p className="text-[12px] text-[var(--color-text-secondary)] truncate">
+                {user?.email || 'Authenticated'}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-[var(--color-text-primary)] truncate">
-              {candidateId}
-            </p>
-            <p className="text-[12px] text-[var(--color-text-secondary)]">Candidate Profile</p>
-          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            Log Out
+          </Button>
         </div>
       </aside>
 
       {/* Mobile Header */}
       <header className="lg:hidden sticky top-0 z-30 h-14 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-[var(--color-primary)] text-white flex items-center justify-center">
-            <Mic className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">PrepVoice</span>
-        </div>
+        <BrandLogo showSubtitle={false} size="sm" />
         <button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
@@ -139,6 +143,17 @@ export function AppLayout() {
                 Resume Active Interview
               </Button>
             )}
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLogout();
+              }}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Log Out
+            </Button>
           </div>
         </div>
       )}

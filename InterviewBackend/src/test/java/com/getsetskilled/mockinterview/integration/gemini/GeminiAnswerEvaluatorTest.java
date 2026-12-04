@@ -37,7 +37,7 @@ class GeminiAnswerEvaluatorTest {
         RestClient restClient = builder.build();
 
         AppProperties properties = new AppProperties(
-                new AppProperties.Security("X-Candidate-Id", false, "demo"),
+                new AppProperties.Security("X-Candidate-Id", false, "demo", null),
                 new AppProperties.Cors(List.of("http://localhost:5173")),
                 new AppProperties.RateLimit(false, 120),
                 new AppProperties.RequestLimits(15000),

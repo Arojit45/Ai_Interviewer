@@ -1,4 +1,5 @@
-import { Clock, LogOut, Mic, Pause, Play } from 'lucide-react';
+import { Clock, LogOut, Pause, Play } from 'lucide-react';
+import { BrandLogo } from '../../components/common/BrandLogo';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ProgressBar } from '../../components/ui/ProgressBar';
@@ -19,9 +20,8 @@ export function InterviewTopBar({
     <header className="sticky top-0 z-20 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-8 w-8 rounded-lg bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
-            <Mic className="h-4 w-4" aria-hidden="true" />
-          </div>
+          <BrandLogo showSubtitle={false} size="sm" />
+          <div className="h-6 w-px bg-[var(--color-border)] hidden sm:block" aria-hidden="true" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate">
               {targetRole}

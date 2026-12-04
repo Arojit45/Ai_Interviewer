@@ -26,6 +26,14 @@
   }
 }
 
+.ambient-lavender-bg {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(124, 92, 255, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 88% 18%, rgba(91, 79, 233, 0.13) 0%, transparent 45%),
+    radial-gradient(circle at 75% 85%, rgba(124, 92, 255, 0.08) 0%, transparent 42%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

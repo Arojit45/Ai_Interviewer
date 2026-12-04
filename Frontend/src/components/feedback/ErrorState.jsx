@@ -4,7 +4,7 @@ import { Card, CardContent } from '../ui/Card';
 
 export function ErrorState({
   title = 'Something went wrong',
-  message = 'We could not load this information from the server.',
+  message = "We couldn't load this right now. Please try again.",
   onRetry,
   action,
 }) {

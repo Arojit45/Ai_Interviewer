@@ -1,8 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
+import { PublicOnlyRoute } from '../components/auth/PublicOnlyRoute';
 import { PageSkeleton } from '../components/feedback/Skeleton';
 
+const LandingPage = lazy(() => import('../features/landing/LandingPage'));
+const LoginPage = lazy(() => import('../features/auth/LoginPage'));
+const SignUpPage = lazy(() => import('../features/auth/SignUpPage'));
 const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'));
 const InterviewSetupPage = lazy(() => import('../features/interview-setup/InterviewSetupPage'));
 const InterviewWorkspacePage = lazy(
@@ -28,20 +33,32 @@ export function AppRouter() {
     <BrowserRouter>
       <Suspense fallback={<RouteLoader />}>
         <Routes>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/setup" element={<InterviewSetupPage />} />
-            <Route path="/history" element={<InterviewHistoryPage />} />
-            <Route path="/performance" element={<PerformancePage />} />
-            <Route path="/reports/:sessionId" element={<ReportPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+          {/* Public Landing Page */}
+          <Route path="/" element={<LandingPage />} />
+
+          {/* Public Auth Routes (redirect to /dashboard if already logged in) */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
           </Route>
 
-          {/* Distraction-free interview room */}
-          <Route path="/interview/:sessionId" element={<InterviewWorkspacePage />} />
+          {/* All other routes strictly require authentication */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/setup" element={<InterviewSetupPage />} />
+              <Route path="/history" element={<InterviewHistoryPage />} />
+              <Route path="/performance" element={<PerformancePage />} />
+              <Route path="/reports/:sessionId" element={<ReportPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            {/* Distraction-free interview room */}
+            <Route path="/interview/:sessionId" element={<InterviewWorkspacePage />} />
+
+            {/* Any unknown route requires login first (redirects to /login if unauthenticated) */}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Route>
         </Routes>
       </Suspense>
     </BrowserRouter>

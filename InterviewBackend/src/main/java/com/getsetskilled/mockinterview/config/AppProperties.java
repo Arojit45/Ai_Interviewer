@@ -17,8 +17,15 @@ public record AppProperties(
     public record Security(
             String candidateHeaderName,
             boolean allowDefaultDemoCandidate,
-            String defaultDemoCandidateId
-    ) {}
+            String defaultDemoCandidateId,
+            Jwt jwt
+    ) {
+        public record Jwt(
+                String secret,
+                long expirationSeconds,
+                String issuer
+        ) {}
+    }
 
     public record Cors(
             List<String> allowedOrigins

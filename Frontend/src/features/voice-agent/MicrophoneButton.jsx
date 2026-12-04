@@ -27,13 +27,13 @@ export function MicrophoneButton({
           disabled={disabled}
           aria-label="Stop listening"
           className={cn(
-            'w-full sm:w-auto h-12 px-6 rounded-xl font-medium text-[15px] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-colors duration-150',
-            'bg-[var(--color-danger)] text-white hover:bg-[#c54242] shadow-xs'
+            'w-full sm:w-auto h-12 px-6 rounded-full font-medium text-[15px] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-150',
+            'bg-[var(--color-danger)] text-white hover:bg-[#c93b3b] ring-4 ring-[var(--color-danger-light)] shadow-xs'
           )}
         >
           <Square className="h-4 w-4 fill-current" aria-hidden="true" />
           <span>Stop Listening</span>
-          <span className="px-2 py-0.5 rounded bg-white/20 text-[12px] font-semibold tabular-nums">
+          <span className="px-2 py-0.5 rounded-full bg-white/20 text-[12px] font-semibold tabular-nums">
             {formatDuration(listeningSeconds)}
           </span>
         </button>
@@ -44,8 +44,8 @@ export function MicrophoneButton({
           disabled={disabled}
           aria-label="Start listening"
           className={cn(
-            'w-full sm:w-auto h-12 px-6 rounded-xl font-medium text-[15px] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-colors duration-150',
-            'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-xs',
+            'w-full sm:w-auto h-12 px-6 rounded-full font-medium text-[15px] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-150',
+            'bg-gradient-to-r from-[#5B4FE9] to-[#6B5DF2] text-white hover:from-[#4A3ED6] hover:to-[#5B4FE9] ring-4 ring-[var(--color-primary-light)] shadow-[0_8px_20px_-6px_rgba(91,79,233,0.45)]',
             'disabled:opacity-50 disabled:cursor-not-allowed'
           )}
         >

@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import InterviewWorkspacePage from '../features/interview-session/InterviewWorkspacePage';
@@ -71,7 +71,9 @@ describe('InterviewWorkspacePage', () => {
     expect(screen.getByText(/Manual answer mode/i)).toBeInTheDocument();
 
     const editor = screen.getByLabelText(/Your Answer Transcript/i);
-    await user.type(editor, 'It uses CAS and synchronized bucket nodes in Java 8.');
+    fireEvent.change(editor, {
+      target: { value: 'It uses CAS and synchronized bucket nodes in Java 8.' },
+    });
 
     const submitBtn = screen.getByRole('button', { name: /Submit Answer/i });
     await user.click(submitBtn);
@@ -120,7 +122,7 @@ describe('InterviewWorkspacePage', () => {
 
     // Type something first, then start listening
     const editor = screen.getByLabelText(/Your Answer Transcript/i);
-    await user.type(editor, 'Partial answer');
+    fireEvent.change(editor, { target: { value: 'Partial answer' } });
 
     await user.click(screen.getByRole('button', { name: /Start listening/i }));
 
