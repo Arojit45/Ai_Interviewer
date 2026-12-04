@@ -23,6 +23,12 @@ Watch the end-to-end demo on YouTube: **[Watch Demo Video](https://youtu.be/Pwz6
 #### Candidate Dashboard (`/dashboard`)
 ![AI Mock Interview Candidate Dashboard](docs/screenshots/dashboard.jpg)
 
+#### Interview History (`/history`)
+![AI Mock Interview History](docs/screenshots/interview-history.jpg)
+
+#### Performance Analytics (`/performance`)
+![AI Mock Interview Performance Analytics](docs/screenshots/performance-analytics.jpg)
+
 #### Additional Screen Placeholders
 - `[Insert Screenshot Here — Login (/login) & Sign Up (/signup)]`
 - `[Insert Screenshot Here — Voice Interview Room (/interview/:sessionId)]`
