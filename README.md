@@ -11,7 +11,7 @@ Candidates configure role- and topic-tailored interviews, hear questions spoken 
 > **Media Placeholders** — Replace the text blocks below with your own screenshots or screen recordings once deployed.
 
 - **Walkthrough Video**:
-  `[Insert Demo Video Link / Embedded Video Here — End-to-End Voice Interview & Report Flow]`
+  `https://youtu.be/Pwz6gx0NShY?si=5acLbNM-qztoM3Tf`
 - **Landing & Authentication**:
   `[Insert Screenshot Here — Landing Page (/)]`
   `[Insert Screenshot Here — Login (/login) & Sign Up (/signup)]`
