@@ -12,7 +12,7 @@ spring:
 
 app:
   security:
-    allow-default-demo-candidate: true
+    allow-default-demo-candidate: false
   gemini:
     mock-fallback-enabled: true
 
