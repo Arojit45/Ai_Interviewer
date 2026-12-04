@@ -1,6 +1,7 @@
 package com.getsetskilled.mockinterview.question.provider;
 
 import com.getsetskilled.mockinterview.common.exception.ValidationException;
+import com.getsetskilled.mockinterview.integration.gemini.PromptSanitizer;
 import com.getsetskilled.mockinterview.question.entity.QuestionCategory;
 import com.getsetskilled.mockinterview.session.entity.DifficultyLevel;
 import java.util.ArrayList;
@@ -52,6 +53,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("Java", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "How do Java 21 virtual threads work under the hood, and when can thread pinning degrade scalability?",
                     "Explain M:N scheduling over carrier platform threads, continuation mounting/unmounting on blocking I/O, and pinning on synchronized blocks or JNI."),
+            new QuestionTemplate("Java", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "What are the differences between checked exceptions, unchecked exceptions, and Java 8+ Optional for error handling?",
+                    "Compare compile-time enforcement vs runtime propagation, appropriate API boundaries, and avoiding Optional misuse in fields/parameters."),
+            new QuestionTemplate("Java", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
+                    "Compare ArrayList and LinkedList in Java, including time complexity and CPU cache behavior.",
+                    "Cover O(1) random access vs O(1) head/tail splice, contiguous array memory locality, and resizing amortized cost."),
 
             // Spring Boot
             new QuestionTemplate("Spring Boot", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
@@ -72,6 +79,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("Spring Boot", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "Explain transaction propagation levels REQUIRED vs REQUIRES_NEW and the connection-pool deadlock risk of REQUIRES_NEW.",
                     "Explain suspending outer transaction, holding two simultaneous DB connections from HikariCP, and pool exhaustion under load."),
+            new QuestionTemplate("Spring Boot", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "How does Spring Security process an incoming HTTP request through its filter chain when validating JWT tokens?",
+                    "Describe SecurityFilterChain, OncePerRequestFilter, SecurityContextHolder population, stateless session management, and 401/403 handlers."),
+            new QuestionTemplate("Spring Boot", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
+                    "Explain constructor injection vs field injection in Spring and why constructor injection is recommended.",
+                    "Cover immutability, explicit dependencies, easier unit testing without reflection, and early circular-dependency detection."),
 
             // React
             new QuestionTemplate("React", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
@@ -89,6 +102,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("React", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "How does React's concurrent rendering and useTransition improve responsiveness during expensive UI updates?",
                     "Discuss interruptible rendering, priority lanes, keeping urgent inputs responsive while deferring non-urgent state transitions."),
+            new QuestionTemplate("React", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "How do controlled and uncontrolled components differ in React forms, and when would you choose each?",
+                    "Compare React-state source of truth vs DOM refs, validation ergonomics, and re-render frequency."),
+            new QuestionTemplate("React", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "What are common causes of unnecessary re-renders in React Context, and how do you structure context state to avoid them?",
+                    "Mention splitting state/dispatch contexts, memoizing provider values, and colocation or state selectors."),
 
             // JavaScript
             new QuestionTemplate("JavaScript", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
@@ -106,6 +125,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("JavaScript", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "How do WeakMap and WeakRef help prevent memory leaks, and what limitations do they impose compared to Map?",
                     "Explain weak key references enabling GC collection, non-iterability of WeakMap, and caching/metadata use cases."),
+            new QuestionTemplate("JavaScript", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "How does async/await relate to Promises, and compare Promise.all vs Promise.allSettled vs Promise.race?",
+                    "Explain syntactic sugar over Promise chains, fail-fast rejection vs settled status collection vs first-settled outcome."),
+            new QuestionTemplate("JavaScript", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
+                    "Explain how 'this' binding works across regular functions, arrow functions, call/apply, and bind.",
+                    "Cover dynamic call-site binding vs lexical 'this' capture in arrow functions and explicit binding precedence."),
 
             // SQL
             new QuestionTemplate("SQL", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
@@ -123,6 +148,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("SQL", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "How would you investigate and fix a PostgreSQL query that suddenly regresses from 15ms to 4 seconds in production?",
                     "Discuss EXPLAIN (ANALYZE, BUFFERS), stale statistics/ANALYZE, seq scan vs index scan, lock contention, and bloat."),
+            new QuestionTemplate("SQL", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "Compare SQL window functions (ROW_NUMBER, RANK, DENSE_RANK) with GROUP BY aggregations and give a practical example.",
+                    "Explain row-level retention without collapsing rows, PARTITION BY / ORDER BY framing, and tie-handling differences."),
+            new QuestionTemplate("SQL", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
+                    "What is the difference between a primary key, a unique constraint, and a foreign key with cascading behavior?",
+                    "Cover entity identity and non-null guarantees, uniqueness indexing, and referential integrity across tables."),
 
             // Data Structures and Algorithms
             new QuestionTemplate("Data Structures and Algorithms", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
@@ -140,6 +171,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("Data Structures and Algorithms", QuestionCategory.TECHNICAL, DifficultyLevel.HARD,
                     "How does Dijkstra's algorithm work, why does it fail on negative edge weights, and what is its time complexity with a binary heap?",
                     "Explain greedy relaxation invariant violated by negative edges, O((V + E) log V) complexity, and Bellman-Ford alternative."),
+            new QuestionTemplate("Data Structures and Algorithms", QuestionCategory.TECHNICAL, DifficultyLevel.MEDIUM,
+                    "Explain the two-pointer and sliding-window patterns, and describe a problem where sliding window reduces O(n^2) to O(n).",
+                    "Cover monotonic window expansion/contraction invariants, amortized O(n) pointer movement, and concrete substring/subarray examples."),
+            new QuestionTemplate("Data Structures and Algorithms", QuestionCategory.TECHNICAL, DifficultyLevel.EASY,
+                    "How does binary search work, what precondition does it require, and how do you avoid integer overflow when computing mid?",
+                    "Explain sorted search space halving in O(log n), loop boundary invariants, and low + (high - low) / 2."),
 
             // System Design
             new QuestionTemplate("System Design", QuestionCategory.SYSTEM_DESIGN, DifficultyLevel.EASY,
@@ -157,6 +194,12 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("System Design", QuestionCategory.SYSTEM_DESIGN, DifficultyLevel.HARD,
                     "How would you design a globally distributed URL shortener or notification service handling high read/write skew?",
                     "Discuss key generation/collision avoidance, caching/CDN, partitioning/sharding, async fan-out, and observability."),
+            new QuestionTemplate("System Design", QuestionCategory.SYSTEM_DESIGN, DifficultyLevel.MEDIUM,
+                    "Compare cache-aside, write-through, and write-behind caching strategies, and how you handle cache invalidation or thundering herds.",
+                    "Cover consistency vs latency trade-offs, TTL + explicit invalidation, request coalescing/locking, and stale reads."),
+            new QuestionTemplate("System Design", QuestionCategory.SYSTEM_DESIGN, DifficultyLevel.MEDIUM,
+                    "How do load balancers route traffic across backend instances, and what is the purpose of health checks and circuit breakers?",
+                    "Discuss L4 vs L7 routing, readiness vs liveness probes, failing fast under downstream degradation, and preventing cascading failures."),
 
             // Behavioral
             new QuestionTemplate("Behavioral", QuestionCategory.BEHAVIORAL, DifficultyLevel.EASY,
@@ -168,6 +211,9 @@ public class MockQuestionProvider implements QuestionProvider {
             new QuestionTemplate("Behavioral", QuestionCategory.BEHAVIORAL, DifficultyLevel.HARD,
                     "Tell me about a production incident or missed deadline you owned. What changed afterward in your process?",
                     "Look for blameless accountability, incident mitigation, root-cause postmortem, and concrete systemic improvements."),
+            new QuestionTemplate("Behavioral", QuestionCategory.BEHAVIORAL, DifficultyLevel.MEDIUM,
+                    "Describe a time you had to learn an unfamiliar codebase or technology quickly to deliver a feature under tight constraints.",
+                    "Look for structured exploration, leveraging tests/docs, asking targeted questions, and delivering reliable outcomes."),
 
             // HR
             new QuestionTemplate("HR", QuestionCategory.HR, DifficultyLevel.EASY,
@@ -178,7 +224,10 @@ public class MockQuestionProvider implements QuestionProvider {
                     "Look for impact assessment, transparent communication, negotiating scope/timelines, and calm execution."),
             new QuestionTemplate("HR", QuestionCategory.HR, DifficultyLevel.HARD,
                     "Where do you want to grow technically over the next two years, and how do you handle constructive critical feedback?",
-                    "Evaluate self-awareness, growth mindset, openness to feedback, and realistic career trajectory.")
+                    "Evaluate self-awareness, growth mindset, openness to feedback, and realistic career trajectory."),
+            new QuestionTemplate("HR", QuestionCategory.HR, DifficultyLevel.EASY,
+                    "What kind of engineering culture and team collaboration style helps you do your best work?",
+                    "Evaluate self-reflection, clarity on communication expectations, feedback cadence, and constructive team mindset.")
     );
 
     @Override
@@ -205,27 +254,90 @@ public class MockQuestionProvider implements QuestionProvider {
             throw new ValidationException("Selected topics cannot be blank.");
         }
 
-        Map<String, List<QuestionTemplate>> topicBuckets = new LinkedHashMap<>();
-        for (String topic : normalizedTopics) {
-            List<QuestionTemplate> candidates = findCandidatesForTopic(topic, request.difficulty());
-            topicBuckets.put(topic, new ArrayList<>(candidates));
-        }
-
         List<GeneratedQuestion> selected = new ArrayList<>(request.questionCount());
         Set<String> usedQuestions = new LinkedHashSet<>();
 
+        // Always open the interview naturally with an interviewer greeting and self-introduction prompt
+        GeneratedQuestion intro = createIntroQuestion(normalizedTopics, request.targetRole(), request.difficulty());
+        selected.add(intro);
+        usedQuestions.add(intro.questionText());
+
+        int remaining = request.questionCount() - selected.size();
+        if (remaining > 0) {
+            selected.addAll(generateCuratedQuestions(
+                    normalizedTopics,
+                    request.targetRole(),
+                    request.difficulty(),
+                    remaining,
+                    usedQuestions
+            ));
+        }
+        return selected;
+    }
+
+    public GeneratedQuestion createIntroQuestion(
+            List<String> normalizedTopics,
+            String targetRole,
+            DifficultyLevel difficulty
+    ) {
+        String safeRole = PromptSanitizer.sanitizeInline(targetRole, 120);
+        if (safeRole.isBlank()) {
+            safeRole = "Software Engineer";
+        }
+        String topic = normalizedTopics.contains("Behavioral")
+                ? "Behavioral"
+                : normalizedTopics.contains("HR")
+                        ? "HR"
+                        : "Introduction";
+        QuestionCategory category = "HR".equals(topic) ? QuestionCategory.HR : QuestionCategory.BEHAVIORAL;
+        String questionText = String.format(
+                "Hello and welcome to your %s interview! Before we dive into the topics, could you introduce yourself, summarize your background, and share a recent project or technical challenge you are proud of?",
+                safeRole
+        );
+        String criteria = "Evaluate clear, concise self-introduction, relevant experience summary, ownership in past projects, and communication confidence.";
+        String metadata = String.format("{\"source\":\"interview-intro\",\"targetRole\":\"%s\"}",
+                safeRole.replace("\"", ""));
+        return new GeneratedQuestion(
+                questionText,
+                category,
+                topic,
+                difficulty,
+                criteria,
+                PROVIDER_NAME,
+                metadata
+        );
+    }
+
+    public List<GeneratedQuestion> generateCuratedQuestions(
+            List<String> normalizedTopics,
+            String targetRole,
+            DifficultyLevel difficulty,
+            int count,
+            Set<String> usedQuestions
+    ) {
+        if (count <= 0) {
+            return List.of();
+        }
+
+        Map<String, List<QuestionTemplate>> topicBuckets = new LinkedHashMap<>();
+        for (String topic : normalizedTopics) {
+            List<QuestionTemplate> candidates = findCandidatesForTopic(topic, difficulty);
+            topicBuckets.put(topic, new ArrayList<>(candidates));
+        }
+
+        List<GeneratedQuestion> selected = new ArrayList<>(count);
         int round = 0;
-        while (selected.size() < request.questionCount()) {
+        while (selected.size() < count) {
             boolean addedInRound = false;
             for (String topic : normalizedTopics) {
-                if (selected.size() >= request.questionCount()) {
+                if (selected.size() >= count) {
                     break;
                 }
                 List<QuestionTemplate> bucket = topicBuckets.get(topic);
                 if (round < bucket.size()) {
                     QuestionTemplate template = bucket.get(round);
                     if (usedQuestions.add(template.questionText())) {
-                        selected.add(toGeneratedQuestion(template, request.targetRole()));
+                        selected.add(toGeneratedQuestion(template, targetRole));
                         addedInRound = true;
                     }
                 }
@@ -236,20 +348,20 @@ public class MockQuestionProvider implements QuestionProvider {
             round++;
         }
 
-        // Fill remaining slots from curated bank matching requested difficulty first, then any remaining questions
-        if (selected.size() < request.questionCount()) {
+        // Fill remaining slots from curated bank matching requested difficulty first
+        if (selected.size() < count) {
             List<QuestionTemplate> fallbackPool = new ArrayList<>(QUESTION_BANK);
             fallbackPool.sort((a, b) -> {
-                int diffA = Math.abs(a.difficulty().ordinal() - request.difficulty().ordinal());
-                int diffB = Math.abs(b.difficulty().ordinal() - request.difficulty().ordinal());
+                int diffA = Math.abs(a.difficulty().ordinal() - difficulty.ordinal());
+                int diffB = Math.abs(b.difficulty().ordinal() - difficulty.ordinal());
                 return Integer.compare(diffA, diffB);
             });
             for (QuestionTemplate template : fallbackPool) {
-                if (selected.size() >= request.questionCount()) {
+                if (selected.size() >= count) {
                     break;
                 }
                 if (usedQuestions.add(template.questionText())) {
-                    selected.add(toGeneratedQuestion(template, request.targetRole()));
+                    selected.add(toGeneratedQuestion(template, targetRole));
                 }
             }
         }

@@ -39,12 +39,19 @@ public class GlobalExceptionHandler {
         int status = ex.getStatus().value();
         metrics.recordApiError(ex.getErrorCode(), status);
         if (ex.getStatus().is5xxServerError()) {
-            log.error("API 5xx exception code={} path={} correlationId={}",
-                    ex.getErrorCode(), request.getRequestURI(), correlationId(), ex);
-        } else {
-            log.warn("API exception code={} status={} path={} message={}",
-                    ex.getErrorCode(), status, request.getRequestURI(), ex.getMessage());
+            log.error("API 5xx exception code={} path={} correlationId={} detail={}",
+                    ex.getErrorCode(), request.getRequestURI(), correlationId(), ex.getMessage(), ex);
+            return ResponseEntity.status(ex.getStatus())
+                    .body(ApiErrorResponse.of(
+                            ex.getErrorCode(),
+                            "We're having trouble completing this request right now. Please try again shortly.",
+                            List.of(),
+                            correlationId(),
+                            request.getRequestURI()
+                    ));
         }
+        log.warn("API exception code={} status={} path={} message={}",
+                ex.getErrorCode(), status, request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(ex.getStatus())
                 .body(ApiErrorResponse.of(
                         ex.getErrorCode(),
@@ -114,7 +121,7 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), correlationId(), ex.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiErrorResponse.of(
                 "CONFLICT",
-                "Request conflicted with concurrent state update or duplicate record",
+                "This update conflicted with another recent change. Please refresh and try again.",
                 List.of(),
                 correlationId(),
                 request.getRequestURI()
@@ -170,7 +177,7 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), correlationId(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiErrorResponse.of(
                 "INTERNAL_ERROR",
-                "An unexpected internal error occurred",
+                "Something went wrong on our side. Please try again in a moment.",
                 List.of(),
                 correlationId(),
                 request.getRequestURI()

@@ -35,12 +35,12 @@ public class MargdarshakQuestionProvider implements QuestionProvider {
         if (config.baseUrl() == null || config.baseUrl().isBlank()
                 || config.apiKey() == null || config.apiKey().isBlank()) {
             throw new ExternalServiceException(
-                    "MargdarshakAI provider is enabled but official base-url or api-key is not configured.",
+                    "External question provider is unavailable.",
                     false
             );
         }
         throw new ExternalServiceException(
-                "MargdarshakAI has no publicly documented external question-generation API; disable app.question-provider.margdarshak.enabled to use MockQuestionProvider.",
+                "External question provider is unavailable.",
                 false
         );
     }

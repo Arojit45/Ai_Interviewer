@@ -39,7 +39,7 @@ public class MockAnswerEvaluator implements AnswerEvaluator {
                             0, 0, 0, 5, 5, 1,
                             List.of(),
                             List.of("No spoken answer was provided in the transcript."),
-                            "[Mock Evaluator - GEMINI_API_KEY not configured] The submitted transcript is empty and cannot be evaluated reliably.",
+                            "[Local Evaluation Mode] The submitted transcript is empty and cannot be evaluated reliably.",
                             List.of("Provide a clear verbal explanation directly addressing the question.")
                     ));
             return new AnswerEvaluationResult(emptyPayload, PROVIDER_NAME);
@@ -69,7 +69,7 @@ public class MockAnswerEvaluator implements AnswerEvaluator {
                             lowTech, lowDepth, lowRel, 35, 35, 0,
                             List.of("Attempted a concise response."),
                             List.of("Answer is too brief to verify deep technical understanding."),
-                            "[Mock Evaluator - GEMINI_API_KEY not configured] The transcript is very short (" + wordCount
+                            "[Local Evaluation Mode] The transcript is very short (" + wordCount
                                     + " words), so technical depth cannot be reliably validated.",
                             List.of("Elaborate on core mechanisms, concrete examples, and tradeoffs.")
                     ));
@@ -102,8 +102,8 @@ public class MockAnswerEvaluator implements AnswerEvaluator {
         }
 
         String feedback = String.format(
-                "[Mock Evaluator - GEMINI_API_KEY not configured] Heuristic evaluation for topic '%s': "
-                        + "matched %d relevant concepts across %d words. Configure GEMINI_API_KEY for full LLM evaluation.",
+                "[Local Evaluation Mode] Heuristic evaluation for topic '%s': "
+                        + "matched %d relevant concepts across %d words.",
                 request.topic(), matchedKeywords, wordCount);
 
         GeminiEvaluationPayload payload = scoringPolicy.validateAndNormalize(

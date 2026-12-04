@@ -11,5 +11,6 @@ public record AnswerEvaluationRequest(
         DifficultyLevel difficulty,
         String questionText,
         String evaluationCriteria,
-        String transcript
+        String transcript,
+        String previousInteractionId
 ) {}

@@ -149,7 +149,8 @@ public class AnswerEvaluationProcessor {
                 question.getDifficulty(),
                 question.getQuestionText(),
                 question.getEvaluationCriteria(),
-                answer.getTranscript()
+                answer.getTranscript(),
+                session.getLastInteractionId()
         );
         return new ClaimedJobContext(job.getSessionId(), job.getAnswerId(), false, false, evalRequest);
     }
@@ -200,6 +201,13 @@ public class AnswerEvaluationProcessor {
                     Instant.now()
             );
             evaluationRepository.saveAndFlush(evaluation);
+        }
+
+        if (result.interactionId() != null && !result.interactionId().isBlank()) {
+            InterviewSession session = sessionRepository.findById(sessionId)
+                    .orElseThrow(() -> new IllegalStateException("InterviewSession missing during completion: " + sessionId));
+            session.updateLastInteractionId(result.interactionId());
+            sessionRepository.saveAndFlush(session);
         }
 
         EvaluationJob job = jobRepository.findById(jobId)

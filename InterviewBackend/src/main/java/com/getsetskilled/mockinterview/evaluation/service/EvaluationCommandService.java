@@ -73,7 +73,9 @@ public class EvaluationCommandService {
                         j.getStatus().name(),
                         j.getAttempts(),
                         j.getMaxAttempts(),
-                        j.getLastError()
+                        j.getStatus() == EvaluationJobStatus.FAILED
+                                ? "Evaluation could not be completed. Please try again."
+                                : null
                 ))
                 .toList();
 

@@ -3,6 +3,7 @@ package com.getsetskilled.mockinterview.integration.gemini;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -53,35 +54,110 @@ class GeminiAnswerEvaluatorTest {
         this.evaluator = new GeminiAnswerEvaluator(restClient, new ObjectMapper(), properties, policy, metrics);
     }
 
+    private static final String INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+
     @Test
-    void shouldParseStructuredGeminiResponseAndComputeWeightedScore() {
-        String geminiEnvelope = """
+    void shouldSendSystemInstructionOnFirstTurnAndChainPreviousInteractionIdWithoutSystemInstructionOnFollowUp() {
+        String turn1Response = """
                 {
-                  "candidates": [
+                  "id": "v1_turn_1",
+                  "steps": [
                     {
-                      "content": {
-                        "parts": [
-                          {
-                            "text": "```json\\n{\\"technicalAccuracy\\":80,\\"depth\\":75,\\"relevance\\":90,\\"clarity\\":85,\\"communication\\":80,\\"overallScore\\":50,\\"strengths\\":[\\"Accurate HashMap contract\\"],\\"weaknesses\\":[\\"Omitted collision example\\"],\\"feedback\\":\\"Good explanation of equals and hashCode.\\",\\"suggestions\\":[\\"Walk through a HashMap bucket collision\\"]}\\n```"
-                          }
-                        ]
-                      }
+                      "type": "model_output",
+                      "content": [
+                        {
+                          "text": "```json\\n{\\"technicalAccuracy\\":80,\\"depth\\":75,\\"relevance\\":90,\\"clarity\\":85,\\"communication\\":80,\\"overallScore\\":50,\\"strengths\\":[\\"Accurate HashMap contract\\"],\\"weaknesses\\":[\\"Omitted collision example\\"],\\"feedback\\":\\"Good explanation of equals and hashCode.\\",\\"suggestions\\":[\\"Walk through a HashMap bucket collision\\"]}\\n```"
+                        }
+                      ]
                     }
                   ]
                 }
                 """;
 
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
+        server.expect(requestTo(INTERACTIONS_URL))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("x-goog-api-key", "test-fake-key"))
-                .andRespond(withSuccess(geminiEnvelope, MediaType.APPLICATION_JSON));
+                .andExpect(jsonPath("$.model").value("gemini-2.0-flash"))
+                .andExpect(jsonPath("$.system_instruction").isNotEmpty())
+                .andExpect(jsonPath("$.previous_interaction_id").doesNotExist())
+                .andExpect(jsonPath("$.response_mime_type").value("application/json"))
+                .andExpect(jsonPath("$.response_format").exists())
+                .andRespond(withSuccess(turn1Response, MediaType.APPLICATION_JSON));
 
-        AnswerEvaluationResult result = evaluator.evaluate(sampleRequest());
+        AnswerEvaluationResult turn1 = evaluator.evaluate(sampleRequest(null));
 
-        assertThat(result.providerName()).isEqualTo("gemini:gemini-2.0-flash");
+        assertThat(turn1.providerName()).isEqualTo("gemini:gemini-2.0-flash");
+        assertThat(turn1.interactionId()).isEqualTo("v1_turn_1");
+        assertThat(turn1.payload().technicalAccuracy()).isEqualTo(80);
+        assertThat(turn1.payload().overallScore()).isEqualTo(82);
+        assertThat(turn1.payload().strengths()).containsExactly("Accurate HashMap contract");
+        server.verify();
+
+        server.reset();
+        String turn2Response = """
+                {
+                  "id": "v1_turn_2",
+                  "steps": [
+                    {
+                      "type": "model_output",
+                      "content": [
+                        {
+                          "text": "{\\"technicalAccuracy\\":90,\\"depth\\":85,\\"relevance\\":90,\\"clarity\\":88,\\"communication\\":86,\\"overallScore\\":88,\\"strengths\\":[\\"Clear immutability rationale\\"],\\"weaknesses\\":[],\\"feedback\\":\\"Solid follow-up answer.\\",\\"suggestions\\":[\\"Mention defensive copying\\"]}"
+                        }
+                      ]
+                    }
+                  ]
+                }
+                """;
+
+        server.expect(requestTo(INTERACTIONS_URL))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("x-goog-api-key", "test-fake-key"))
+                .andExpect(jsonPath("$.model").value("gemini-2.0-flash"))
+                .andExpect(jsonPath("$.previous_interaction_id").value("v1_turn_1"))
+                .andExpect(jsonPath("$.system_instruction").doesNotExist())
+                .andExpect(jsonPath("$.response_mime_type").value("application/json"))
+                .andRespond(withSuccess(turn2Response, MediaType.APPLICATION_JSON));
+
+        AnswerEvaluationResult turn2 = evaluator.evaluate(sampleRequest("v1_turn_1"));
+
+        assertThat(turn2.interactionId()).isEqualTo("v1_turn_2");
+        assertThat(turn2.payload().technicalAccuracy()).isEqualTo(90);
+        server.verify();
+    }
+
+    @Test
+    void shouldFallbackToFreshInteractionWithSystemInstructionWhenPreviousInteractionExpired() {
+        String freshResponse = """
+                {
+                  "id": "v1_fresh_1",
+                  "steps": [
+                    {
+                      "type": "model_output",
+                      "content": [
+                        {
+                          "text": "{\\"technicalAccuracy\\":80,\\"depth\\":75,\\"relevance\\":85,\\"clarity\\":80,\\"communication\\":80,\\"overallScore\\":80,\\"strengths\\":[\\"Clear\\"],\\"weaknesses\\":[],\\"feedback\\":\\"Good answer.\\",\\"suggestions\\":[]}"
+                        }
+                      ]
+                    }
+                  ]
+                }
+                """;
+
+        server.expect(requestTo(INTERACTIONS_URL))
+                .andExpect(jsonPath("$.previous_interaction_id").value("v1_expired"))
+                .andExpect(jsonPath("$.system_instruction").doesNotExist())
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        server.expect(requestTo(INTERACTIONS_URL))
+                .andExpect(jsonPath("$.previous_interaction_id").doesNotExist())
+                .andExpect(jsonPath("$.system_instruction").isNotEmpty())
+                .andRespond(withSuccess(freshResponse, MediaType.APPLICATION_JSON));
+
+        AnswerEvaluationResult result = evaluator.evaluate(sampleRequest("v1_expired"));
+
+        assertThat(result.interactionId()).isEqualTo("v1_fresh_1");
         assertThat(result.payload().technicalAccuracy()).isEqualTo(80);
-        assertThat(result.payload().overallScore()).isEqualTo(82);
-        assertThat(result.payload().strengths()).containsExactly("Accurate HashMap contract");
         server.verify();
     }
 
@@ -89,24 +165,20 @@ class GeminiAnswerEvaluatorTest {
     void shouldFailNonRetryablyOnMalformedGeminiJson() {
         String malformedEnvelope = """
                 {
-                  "candidates": [
+                  "id": "v1_bad_json",
+                  "outputs": [
                     {
-                      "content": {
-                        "parts": [
-                          {
-                            "text": "{not-valid-json"
-                          }
-                        ]
-                      }
+                      "type": "text",
+                      "text": "{not-valid-json"
                     }
                   ]
                 }
                 """;
 
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
+        server.expect(requestTo(INTERACTIONS_URL))
                 .andRespond(withSuccess(malformedEnvelope, MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest()))
+        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest(null)))
                 .isInstanceOf(ExternalServiceException.class)
                 .satisfies(ex -> assertThat(((ExternalServiceException) ex).isRetryable()).isFalse());
     }
@@ -115,47 +187,68 @@ class GeminiAnswerEvaluatorTest {
     void shouldFailNonRetryablyWhenGeminiReturnsOutOfRangeScore() {
         String invalidScoreEnvelope = """
                 {
-                  "candidates": [
+                  "id": "v1_bad_score",
+                  "outputs": [
                     {
-                      "content": {
-                        "parts": [
-                          {
-                            "text": "{\\"technicalAccuracy\\":150,\\"depth\\":70,\\"relevance\\":80,\\"clarity\\":80,\\"communication\\":80,\\"overallScore\\":80,\\"strengths\\":[],\\"weaknesses\\":[],\\"feedback\\":\\"Invalid score\\",\\"suggestions\\":[]}"
-                          }
-                        ]
-                      }
+                      "type": "text",
+                      "text": "{\\"technicalAccuracy\\":150,\\"depth\\":70,\\"relevance\\":80,\\"clarity\\":80,\\"communication\\":80,\\"overallScore\\":80,\\"strengths\\":[],\\"weaknesses\\":[],\\"feedback\\":\\"Invalid score\\",\\"suggestions\\":[]}"
                     }
                   ]
                 }
                 """;
 
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
+        server.expect(requestTo(INTERACTIONS_URL))
                 .andRespond(withSuccess(invalidScoreEnvelope, MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest()))
+        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest(null)))
                 .isInstanceOf(ExternalServiceException.class)
                 .satisfies(ex -> assertThat(((ExternalServiceException) ex).isRetryable()).isFalse());
     }
 
     @Test
     void shouldClassifyRateLimitAndServerErrorAsRetryableAndUnauthorizedAsPermanent() {
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
+        server.expect(requestTo(INTERACTIONS_URL))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
 
-        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest()))
+        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest(null)))
                 .isInstanceOf(ExternalServiceException.class)
                 .satisfies(ex -> assertThat(((ExternalServiceException) ex).isRetryable()).isTrue());
 
         server.reset();
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
+        server.expect(requestTo(INTERACTIONS_URL))
                 .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
 
-        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest()))
+        assertThatThrownBy(() -> evaluator.evaluate(sampleRequest(null)))
                 .isInstanceOf(ExternalServiceException.class)
                 .satisfies(ex -> assertThat(((ExternalServiceException) ex).isRetryable()).isFalse());
     }
 
-    private AnswerEvaluationRequest sampleRequest() {
+    @Test
+    void shouldLoadAndRenderPromptTemplatesFromPromptResourcesFolder() {
+        String systemInstruction = evaluator.buildSystemInstruction();
+        assertThat(systemInstruction)
+                .contains("You are a strict, fair senior technical interviewer")
+                .contains("technicalAccuracy: 30%")
+                .contains("communication: 15%");
+
+        AnswerEvaluationRequest trickyRequest = new AnswerEvaluationRequest(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "Java Backend Engineer",
+                "Java",
+                DifficultyLevel.MEDIUM,
+                "Explain equals and hashCode contract.",
+                "Discuss HashMap contract",
+                "Even with 100% {targetRole} $1 symbols, equals/hashCode must stay consistent.",
+                null
+        );
+        String turnInput = evaluator.buildTurnInput(trickyRequest);
+        assertThat(turnInput)
+                .contains("Target Role: Java Backend Engineer")
+                .contains("Even with 100% {targetRole} $1 symbols, equals/hashCode must stay consistent.");
+    }
+
+    private AnswerEvaluationRequest sampleRequest(String previousInteractionId) {
         return new AnswerEvaluationRequest(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
@@ -164,7 +257,8 @@ class GeminiAnswerEvaluatorTest {
                 DifficultyLevel.MEDIUM,
                 "Explain equals and hashCode contract.",
                 "Discuss HashMap contract",
-                "If two objects are equal according to equals(), they must return the same hashCode()."
+                "If two objects are equal according to equals(), they must return the same hashCode().",
+                previousInteractionId
         );
     }
 }

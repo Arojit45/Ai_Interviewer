@@ -5,7 +5,9 @@ import com.getsetskilled.mockinterview.evaluation.entity.EvaluationJob;
 import com.getsetskilled.mockinterview.evaluation.entity.EvaluationJobStatus;
 import com.getsetskilled.mockinterview.evaluation.repository.EvaluationJobRepository;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -75,13 +77,23 @@ public class DatabaseEvaluationJobWorker {
         List<EvaluationJob> dueJobs = jobRepository.findDueJobs(
                 EvaluationJobStatus.PENDING,
                 Instant.now(),
-                PageRequest.of(0, batchSize)
+                PageRequest.of(0, batchSize * 4)
         );
         if (dueJobs.isEmpty()) {
             return;
         }
 
-        List<CompletableFuture<Void>> futures = dueJobs.stream()
+        // Process at most one job per session per poll tick so each interview's
+        // AI chat memory (previous_interaction_id) advances sequentially.
+        Map<UUID, EvaluationJob> onePerSession = new LinkedHashMap<>();
+        for (EvaluationJob job : dueJobs) {
+            onePerSession.putIfAbsent(job.getSessionId(), job);
+            if (onePerSession.size() >= batchSize) {
+                break;
+            }
+        }
+
+        List<CompletableFuture<Void>> futures = onePerSession.values().stream()
                 .map(job -> CompletableFuture.runAsync(
                         () -> processor.processJob(job.getId(), workerId),
                         evaluationExecutor

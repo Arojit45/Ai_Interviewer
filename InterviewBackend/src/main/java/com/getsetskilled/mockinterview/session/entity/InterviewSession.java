@@ -54,6 +54,9 @@ public class InterviewSession {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "last_interaction_id", length = 255)
+    private String lastInteractionId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -169,6 +172,14 @@ public class InterviewSession {
 
     public Instant getCompletedAt() {
         return completedAt;
+    }
+
+    public String getLastInteractionId() {
+        return lastInteractionId;
+    }
+
+    public void updateLastInteractionId(String lastInteractionId) {
+        this.lastInteractionId = lastInteractionId;
     }
 
     public Instant getCreatedAt() {

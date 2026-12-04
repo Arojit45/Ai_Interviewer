@@ -4,5 +4,10 @@ import com.getsetskilled.mockinterview.evaluation.dto.GeminiEvaluationPayload;
 
 public record AnswerEvaluationResult(
         GeminiEvaluationPayload payload,
-        String providerName
-) {}
+        String providerName,
+        String interactionId
+) {
+    public AnswerEvaluationResult(GeminiEvaluationPayload payload, String providerName) {
+        this(payload, providerName, null);
+    }
+}

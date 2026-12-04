@@ -17,6 +17,7 @@ import com.getsetskilled.mockinterview.evaluation.entity.EvaluationStatus;
 import com.getsetskilled.mockinterview.evaluation.repository.AnswerEvaluationRepository;
 import com.getsetskilled.mockinterview.evaluation.repository.EvaluationJobRepository;
 import com.getsetskilled.mockinterview.evaluation.service.AnswerEvaluationProcessor;
+import com.getsetskilled.mockinterview.integration.gemini.AnswerEvaluationRequest;
 import com.getsetskilled.mockinterview.integration.gemini.AnswerEvaluationResult;
 import com.getsetskilled.mockinterview.integration.gemini.AnswerEvaluator;
 import com.getsetskilled.mockinterview.question.dto.QuestionResponse;
@@ -32,6 +33,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -152,5 +154,53 @@ class AnswerEvaluationProcessorTest {
                 .isEqualTo(EvaluationStatus.FAILED);
         assertThat(sessionRepository.findById(session.id()).orElseThrow().getStatus())
                 .isEqualTo(SessionStatus.FAILED);
+    }
+
+    @Test
+    void shouldChainSessionInteractionIdAcrossSequentialQuestions() {
+        String candidate = "eval-cand-memory";
+        SessionResponse session = sessionService.createSession(
+                new CreateSessionRequest(List.of("Java"), "Backend Engineer", DifficultyLevel.EASY, 2),
+                candidate
+        );
+        sessionService.startSession(session.id(), candidate);
+
+        QuestionResponse q1 = questionService.getCurrentQuestion(session.id(), candidate);
+        var a1 = answerService.submitAnswer(
+                session.id(),
+                new SubmitAnswerRequest(q1.id(), "First answer about immutability and thread safety.", 20, "mem-idem-1"),
+                candidate
+        );
+
+        QuestionResponse q2 = questionService.getCurrentQuestion(session.id(), candidate);
+        var a2 = answerService.submitAnswer(
+                session.id(),
+                new SubmitAnswerRequest(q2.id(), "Second answer about equals and hashCode contract.", 20, "mem-idem-2"),
+                candidate
+        );
+
+        GeminiEvaluationPayload payload = new GeminiEvaluationPayload(
+                85, 80, 88, 84, 82, 84,
+                List.of("Accurate"), List.of(), "Good response.", List.of()
+        );
+        when(answerEvaluator.evaluate(any()))
+                .thenReturn(new AnswerEvaluationResult(payload, "gemini:test-mock", "v1_mem_1"))
+                .thenReturn(new AnswerEvaluationResult(payload, "gemini:test-mock", "v1_mem_2"));
+
+        EvaluationJob job1 = jobRepository.findByAnswerId(a1.response().id()).orElseThrow();
+        processor.processJob(job1.getId(), "test-worker");
+        assertThat(sessionRepository.findById(session.id()).orElseThrow().getLastInteractionId())
+                .isEqualTo("v1_mem_1");
+
+        EvaluationJob job2 = jobRepository.findByAnswerId(a2.response().id()).orElseThrow();
+        processor.processJob(job2.getId(), "test-worker");
+        assertThat(sessionRepository.findById(session.id()).orElseThrow().getLastInteractionId())
+                .isEqualTo("v1_mem_2");
+
+        ArgumentCaptor<AnswerEvaluationRequest> captor = ArgumentCaptor.forClass(AnswerEvaluationRequest.class);
+        verify(answerEvaluator, times(2)).evaluate(captor.capture());
+        List<AnswerEvaluationRequest> requests = captor.getAllValues();
+        assertThat(requests.get(0).previousInteractionId()).isNull();
+        assertThat(requests.get(1).previousInteractionId()).isEqualTo("v1_mem_1");
     }
 }
