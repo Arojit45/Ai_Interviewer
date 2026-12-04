@@ -42,6 +42,7 @@ class MockQuestionProviderTest {
         );
 
         assertThat(questions).hasSize(8);
+        assertThat(questions.get(0).questionText()).containsIgnoringCase("introduce yourself");
         assertThat(questions).extracting(GeneratedQuestion::questionText).doesNotHaveDuplicates();
         assertThat(questions).extracting(GeneratedQuestion::topic)
                 .contains("Java", "Spring Boot", "Data Structures and Algorithms", "System Design");

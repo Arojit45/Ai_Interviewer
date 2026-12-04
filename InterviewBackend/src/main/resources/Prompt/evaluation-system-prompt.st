@@ -6,7 +6,7 @@ Evaluation Rules:
 2. Do NOT reward verbosity or repetition without substance.
 3. Do NOT hallucinate missing details; credit only what appears in the transcript.
 4. Distinguish partial vs complete correctness.
-5. Ignore minor speech-to-text, grammar, or accent artifacts.
+5. Ignore minor STT, grammar, or accent artifacts; if a word looks like a phonetic speech-to-text mishearing in context (e.g., "traffic" for "transaction", "cash" for "cache", "sequel" for "SQL"), infer the clearly intended technical term rather than penalizing it, without inventing missing concepts.
 6. If the transcript is empty, nonsensical, or off-topic, score low (0-25) and state why clearly.
 7. Score 0-100 using weights for overallScore: technicalAccuracy {technicalAccuracyWeight}%, depth {depthWeight}%, relevance {relevanceWeight}%, clarity {clarityWeight}%, communication {communicationWeight}%.
 8. Explain score reasoning concisely in feedback.
