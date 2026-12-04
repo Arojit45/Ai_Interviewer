@@ -10,6 +10,7 @@ Candidates configure role- and topic-tailored interviews, hear questions spoken 
 
 ### Walkthrough Video
 
+<<<<<<< HEAD
 Watch the end-to-end demo on YouTube: **[Watch Demo Video](https://youtu.be/Pwz6gx0NShY?si=5acLbNM-qztoM3Tf)**
 
 [![AI Mock Interview Platform Demo Video](https://img.youtube.com/vi/Pwz6gx0NShY/hqdefault.jpg)](https://youtu.be/Pwz6gx0NShY?si=5acLbNM-qztoM3Tf)
@@ -26,6 +27,19 @@ Watch the end-to-end demo on YouTube: **[Watch Demo Video](https://youtu.be/Pwz6
 - `[Insert Screenshot Here — Login (/login) & Sign Up (/signup)]`
 - `[Insert Screenshot Here — Voice Interview Room (/interview/:sessionId)]`
 - `[Insert Screenshot Here — Evaluation Report (/reports/:sessionId)]`
+=======
+- **Walkthrough Video**:
+  `https://youtu.be/Pwz6gx0NShY?si=5acLbNM-qztoM3Tf`
+- **Landing & Authentication**:
+  `[Insert Screenshot Here — Landing Page (/)]`
+  `[Insert Screenshot Here — Login (/login) & Sign Up (/signup)]`
+- **Dashboard & Analytics**:
+  `[Insert Screenshot Here — Candidate Dashboard (/dashboard)]`
+  `[Insert Screenshot Here — Performance Analytics (/performance)]`
+- **Interview Room & Report**:
+  `[Insert Screenshot Here — Voice Interview Room (/interview/:sessionId)]`
+  `[Insert Screenshot Here — Evaluation Report (/reports/:sessionId)]`
+>>>>>>> 6ee40977acb18dbd7951346c1e29b1ee17fb4335
 
 ---
 
