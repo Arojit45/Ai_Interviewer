@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, History, PlayCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  History,
+  PlayCircle,
+  Trophy,
+} from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Select } from '../../components/ui/Input';
@@ -31,6 +41,7 @@ export default function InterviewHistoryPage() {
   const isLast = sessionsQuery.data?.last ?? true;
 
   const aggregate = useCompletedReportsAggregate(sessions);
+  const completedInPage = sessions.filter((s) => s.status === SESSION_STATUS.COMPLETED).length;
 
   if (sessionsQuery.isLoading) {
     return <PageSkeleton />;
@@ -39,34 +50,102 @@ export default function InterviewHistoryPage() {
   return (
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
-            Interview History
-          </h1>
-          <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
-            Review past mock interviews, scores, and resume incomplete sessions.
-          </p>
+        <div className="flex items-start gap-3.5">
+          <div className="mt-0.5 h-11 w-11 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0 border border-[var(--color-primary)]/15">
+            <History className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[var(--color-text-primary)] leading-tight">
+              Interview History
+            </h1>
+            <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
+              Review past mock interviews, scores, and resume incomplete sessions.
+            </p>
+          </div>
         </div>
-        <div className="w-full sm:w-56">
-          <Select
-            id="status-filter"
-            aria-label="Filter sessions by status"
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(0);
-            }}
+
+        <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap">
+          <div className="w-full sm:w-48">
+            <Select
+              id="status-filter"
+              aria-label="Filter sessions by status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="">All Statuses</option>
+              <option value={SESSION_STATUS.COMPLETED}>Completed</option>
+              <option value={SESSION_STATUS.IN_PROGRESS}>In Progress</option>
+              <option value={SESSION_STATUS.EVALUATION_PENDING}>Evaluating</option>
+              <option value={SESSION_STATUS.CREATED}>Ready to Start</option>
+              <option value={SESSION_STATUS.CANCELLED}>Cancelled</option>
+              <option value={SESSION_STATUS.FAILED}>Failed</option>
+            </Select>
+          </div>
+
+          <Button
+            onClick={() => navigate('/setup')}
+            className="rounded-full bg-gradient-to-r from-[#6C5BF4] to-[#4F46E5] hover:from-[#5B4FE9] hover:to-[#4338CA] shrink-0"
           >
-            <option value="">All Statuses</option>
-            <option value={SESSION_STATUS.COMPLETED}>Completed</option>
-            <option value={SESSION_STATUS.IN_PROGRESS}>In Progress</option>
-            <option value={SESSION_STATUS.EVALUATION_PENDING}>Evaluating</option>
-            <option value={SESSION_STATUS.CREATED}>Ready to Start</option>
-            <option value={SESSION_STATUS.CANCELLED}>Cancelled</option>
-            <option value={SESSION_STATUS.FAILED}>Failed</option>
-          </Select>
+            <PlayCircle className="h-4 w-4" aria-hidden="true" />
+            New Interview
+          </Button>
         </div>
       </header>
+
+      {totalElements > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Card>
+            <CardContent className="py-4 flex items-center gap-3.5">
+              <div className="h-10 w-10 rounded-full bg-[#E6F4FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[12px] font-medium text-[var(--color-text-secondary)]">
+                  Matching Sessions
+                </p>
+                <p className="text-[20px] font-bold text-[var(--color-text-primary)] leading-tight">
+                  {totalElements}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="py-4 flex items-center gap-3.5">
+              <div className="h-10 w-10 rounded-full bg-[var(--color-success-light)] text-[var(--color-success)] flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[12px] font-medium text-[var(--color-text-secondary)]">
+                  Completed (This Page)
+                </p>
+                <p className="text-[20px] font-bold text-[var(--color-text-primary)] leading-tight">
+                  {completedInPage}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="py-4 flex items-center gap-3.5">
+              <div className="h-10 w-10 rounded-full bg-[#FFF5DC] text-[#D97706] flex items-center justify-center shrink-0">
+                <Trophy className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[12px] font-medium text-[var(--color-text-secondary)]">
+                  Page Average Score
+                </p>
+                <p className="text-[20px] font-bold text-[var(--color-text-primary)] leading-tight">
+                  {aggregate.averageScore !== null ? `${aggregate.averageScore}/100` : '—'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {sessionsQuery.isError ? (
         <ErrorState
@@ -91,86 +170,95 @@ export default function InterviewHistoryPage() {
           }
         />
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="divide-y divide-[var(--color-border)]">
-              {sessions.map((session) => {
-                const report = aggregate.reportsBySessionId[session.id];
-                const scoreTone = getScoreTone(report?.overallScore);
-                const canResume =
-                  session.status === SESSION_STATUS.IN_PROGRESS ||
-                  session.status === SESSION_STATUS.CREATED;
-                const canViewReport =
-                  session.status === SESSION_STATUS.COMPLETED ||
-                  session.status === SESSION_STATUS.EVALUATION_PENDING ||
-                  session.status === SESSION_STATUS.FAILED;
+        <div className="space-y-4">
+          {sessions.map((session) => {
+            const report = aggregate.reportsBySessionId[session.id];
+            const scoreTone = getScoreTone(report?.overallScore);
+            const canResume =
+              session.status === SESSION_STATUS.IN_PROGRESS ||
+              session.status === SESSION_STATUS.CREATED;
+            const canViewReport =
+              session.status === SESSION_STATUS.COMPLETED ||
+              session.status === SESSION_STATUS.EVALUATION_PENDING ||
+              session.status === SESSION_STATUS.FAILED;
 
-                return (
-                  <div
-                    key={session.id}
-                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[var(--color-background)]/60 transition-colors duration-150"
-                  >
-                    <div className="space-y-2 min-w-0">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="text-[16px] font-semibold text-[var(--color-text-primary)]">
-                          {session.targetRole}
-                        </h2>
-                        <SessionStatusBadge status={session.status} />
-                        <Badge tone="neutral">{session.difficulty}</Badge>
-                      </div>
+            return (
+              <Card
+                key={session.id}
+                className="transition-all duration-150 hover:border-[var(--color-border-strong)]"
+              >
+                <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h2 className="text-[16px] font-semibold text-[var(--color-text-primary)]">
+                        {session.targetRole}
+                      </h2>
+                      <SessionStatusBadge status={session.status} />
+                      <Badge tone="neutral">{session.difficulty}</Badge>
+                    </div>
 
-                      <div className="flex flex-wrap gap-1.5">
-                        {session.selectedTopics.map((topic) => (
-                          <span
-                            key={topic}
-                            className="px-2 py-0.5 rounded bg-[var(--color-surface-secondary)] text-[12px] text-[var(--color-text-secondary)]"
-                          >
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {session.selectedTopics.map((topic) => (
+                        <span
+                          key={topic}
+                          className="px-2.5 py-0.5 rounded-full bg-[var(--color-surface-secondary)] text-[12px] font-medium text-[var(--color-text-secondary)]"
+                        >
+                          {topic}
+                        </span>
+                      ))}
+                    </div>
 
-                      <p className="text-[12px] text-[var(--color-text-secondary)]">
+                    <p className="inline-flex items-center gap-1.5 text-[12px] text-[var(--color-text-secondary)]">
+                      <Calendar className="h-3.5 w-3.5 text-[var(--color-text-muted)]" aria-hidden="true" />
+                      <span>
                         {formatDateTime(session.createdAt)} · {session.currentQuestionIndex}/
                         {session.totalQuestions} questions answered
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-4 shrink-0">
-                      {report && (
-                        <div className="text-right">
-                          <span className="text-[11px] uppercase tracking-wider text-[var(--color-text-muted)] block">
-                            Score
-                          </span>
-                          <span className={`text-[18px] font-bold ${scoreTone.text}`}>
-                            {report.overallScore}/100
-                          </span>
-                        </div>
-                      )}
-
-                      {canResume && (
-                        <Button onClick={() => navigate(`/interview/${session.id}`)}>
-                          Resume Interview
-                        </Button>
-                      )}
-                      {canViewReport && (
-                        <Button
-                          variant="secondary"
-                          onClick={() => navigate(`/reports/${session.id}`)}
-                        >
-                          {session.status === SESSION_STATUS.COMPLETED
-                            ? 'View Report'
-                            : 'Evaluation Status'}
-                        </Button>
-                      )}
-                    </div>
+                      </span>
+                    </p>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Pagination Footer */}
-            <div className="px-5 py-3.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--color-background)]/50">
+                  <div className="flex items-center gap-4 shrink-0">
+                    {report && (
+                      <div className={`px-3.5 py-2 rounded-xl ${scoreTone.bg} text-center min-w-[88px]`}>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-secondary)] block">
+                          Score
+                        </span>
+                        <span className={`text-[18px] font-bold ${scoreTone.text}`}>
+                          {report.overallScore}/100
+                        </span>
+                      </div>
+                    )}
+
+                    {canResume && (
+                      <Button
+                        className="rounded-full"
+                        onClick={() => navigate(`/interview/${session.id}`)}
+                      >
+                        Resume Interview
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    )}
+                    {canViewReport && (
+                      <Button
+                        variant="secondary"
+                        className="rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/15 hover:bg-[#E2E5FE]"
+                        onClick={() => navigate(`/reports/${session.id}`)}
+                      >
+                        {session.status === SESSION_STATUS.COMPLETED
+                          ? 'View Report'
+                          : 'Evaluation Status'}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+
+          {/* Pagination Footer */}
+          <Card>
+            <CardContent className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-[13px] text-[var(--color-text-secondary)]">
                 Showing page {page + 1} of {Math.max(1, totalPages)} ({totalElements} total)
               </p>
@@ -178,6 +266,7 @@ export default function InterviewHistoryPage() {
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="rounded-full"
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                 >
@@ -187,6 +276,7 @@ export default function InterviewHistoryPage() {
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="rounded-full"
                   disabled={isLast}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -194,9 +284,9 @@ export default function InterviewHistoryPage() {
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );

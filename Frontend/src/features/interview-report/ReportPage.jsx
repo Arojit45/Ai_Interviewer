@@ -159,7 +159,10 @@ export default function ReportPage() {
           </p>
         </div>
 
-        <Button onClick={() => navigate('/setup')}>
+        <Button
+          onClick={() => navigate('/setup')}
+          className="rounded-full bg-gradient-to-r from-[#6C5BF4] to-[#4F46E5] hover:from-[#5B4FE9] hover:to-[#4338CA]"
+        >
           <PlayCircle className="h-4 w-4" aria-hidden="true" />
           New Interview
         </Button>
@@ -250,20 +253,24 @@ export default function ReportPage() {
         <>
           {/* Top Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card>
+            <Card className="bg-gradient-to-br from-[#F7F6FF] via-[#FFFFFF] to-[#FFFFFF] border-[var(--color-primary)]/15">
               <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full gap-4">
                 <ScoreRing
                   score={reportQuery.data.overallScore}
-                  size={124}
+                  size={128}
                   strokeWidth={10}
                   label="Overall Score"
                 />
-                <div className="flex items-center gap-4 text-[13px] text-[var(--color-text-secondary)]">
-                  <span>{reportQuery.data.answeredCount} answered</span>
-                  <span>·</span>
-                  <span>{reportQuery.data.skippedCount} skipped</span>
-                  <span>·</span>
-                  <span>{reportQuery.data.totalQuestions} total</span>
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[12px] font-medium text-[var(--color-text-secondary)]">
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--color-surface-secondary)]">
+                    {reportQuery.data.answeredCount} answered
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--color-surface-secondary)]">
+                    {reportQuery.data.skippedCount} skipped
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--color-surface-secondary)]">
+                    {reportQuery.data.totalQuestions} total
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -321,13 +328,13 @@ export default function ReportPage() {
                   return (
                     <div
                       key={topic.topic}
-                      className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)]/50 space-y-2"
+                      className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)]/45 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14px] font-semibold text-[var(--color-text-primary)]">
                           {topic.topic}
                         </span>
-                        <span className={`text-[15px] font-bold ${tone.text}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[13px] font-bold ${tone.bg} ${tone.text}`}>
                           {topic.averageScore !== null && topic.averageScore !== undefined
                             ? `${topic.averageScore}/100`
                             : 'Skipped'}
@@ -348,8 +355,10 @@ export default function ReportPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[var(--color-success)]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5">
+                  <span className="h-8 w-8 rounded-xl bg-[var(--color-success-light)] text-[var(--color-success)] flex items-center justify-center">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <CardTitle>Key Strengths</CardTitle>
                 </div>
               </CardHeader>
@@ -367,8 +376,10 @@ export default function ReportPage() {
 
             <Card>
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 text-[var(--color-warning)]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5">
+                  <span className="h-8 w-8 rounded-xl bg-[var(--color-warning-light)] text-[var(--color-warning)] flex items-center justify-center">
+                    <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <CardTitle>Improvement Areas</CardTitle>
                 </div>
               </CardHeader>
@@ -386,8 +397,10 @@ export default function ReportPage() {
 
             <Card>
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5">
+                  <span className="h-8 w-8 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                    <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <CardTitle>Recommendations</CardTitle>
                 </div>
               </CardHeader>
@@ -444,9 +457,9 @@ export default function ReportPage() {
                     </div>
 
                     {detail && !isSkipped && (
-                      <div className="p-4 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] space-y-1">
+                      <div className="p-4 rounded-xl bg-[var(--color-surface-secondary)]/55 border border-[var(--color-border)] space-y-1.5">
                         <div className="flex items-center justify-between text-[12px] text-[var(--color-text-secondary)]">
-                          <span className="font-medium">Your Answer Transcript</span>
+                          <span className="font-semibold">Your Answer Transcript</span>
                           <span>Duration: {formatDuration(detail.answerDurationSeconds)}</span>
                         </div>
                         <p className="text-[14px] text-[var(--color-text-primary)] leading-relaxed">

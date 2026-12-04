@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Volume2 } from 'lucide-react';
+import { LogOut, Mail, Phone, Settings, ShieldCheck, User, Volume2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 import { Select } from '../../components/ui/Input';
@@ -44,41 +44,62 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <header>
-        <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
-          Settings
-        </h1>
-        <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
-          View your authenticated account profile and configure browser voice preferences.
-        </p>
+    <div className="space-y-6 max-w-4xl">
+      <header className="flex items-start gap-3.5">
+        <div className="mt-0.5 h-11 w-11 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0 border border-[var(--color-primary)]/15">
+          <Settings className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[var(--color-text-primary)] leading-tight">
+            Settings
+          </h1>
+          <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
+            View your authenticated account profile and configure browser voice preferences.
+          </p>
+        </div>
       </header>
 
       {/* Account Information */}
       <Card>
-        <CardHeader>
-          <CardTitle>Account Details</CardTitle>
-          <CardDescription>
-            Your sessions, transcripts, and reports are isolated to this authenticated account.
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Account Details</CardTitle>
+              <CardDescription>
+                Your sessions, transcripts, and reports are isolated to this authenticated account.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
-            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
-              <dt className="text-[12px] text-[var(--color-text-secondary)]">User Name</dt>
-              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+        <CardContent className="space-y-5">
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[14px]">
+            <div className="p-4 rounded-xl bg-[var(--color-surface-secondary)]/60 border border-[var(--color-border)]/80">
+              <dt className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--color-text-secondary)]">
+                <User className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+                User Name
+              </dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-1 truncate">
                 {user?.username || '—'}
               </dd>
             </div>
-            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
-              <dt className="text-[12px] text-[var(--color-text-secondary)]">Email</dt>
-              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+            <div className="p-4 rounded-xl bg-[var(--color-surface-secondary)]/60 border border-[var(--color-border)]/80">
+              <dt className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--color-text-secondary)]">
+                <Mail className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+                Email
+              </dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-1 truncate">
                 {user?.email || '—'}
               </dd>
             </div>
-            <div className="p-3.5 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)]">
-              <dt className="text-[12px] text-[var(--color-text-secondary)]">Phone Number</dt>
-              <dd className="font-semibold text-[var(--color-text-primary)] mt-0.5">
+            <div className="p-4 rounded-xl bg-[var(--color-surface-secondary)]/60 border border-[var(--color-border)]/80">
+              <dt className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--color-text-secondary)]">
+                <Phone className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+                Phone Number
+              </dt>
+              <dd className="font-semibold text-[var(--color-text-primary)] mt-1 truncate">
                 {user?.phoneNumber || '—'}
               </dd>
             </div>
@@ -86,6 +107,7 @@ export default function SettingsPage() {
 
           <Button
             variant="dangerOutline"
+            className="rounded-full"
             onClick={() => {
               logout();
               navigate('/login', { replace: true });
@@ -100,10 +122,17 @@ export default function SettingsPage() {
       {/* Voice Settings */}
       <Card>
         <CardHeader>
-          <CardTitle>Voice & Speech Preferences</CardTitle>
-          <CardDescription>
-            Customize Text-to-Speech question playback and inspect browser microphone support.
-          </CardDescription>
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+              <Volume2 className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Voice & Speech Preferences</CardTitle>
+              <CardDescription>
+                Customize Text-to-Speech question playback and inspect browser microphone support.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex flex-wrap gap-2">
@@ -115,9 +144,9 @@ export default function SettingsPage() {
             </Badge>
           </div>
 
-          <label className="flex items-center justify-between gap-4 p-3.5 rounded-lg border border-[var(--color-border)] cursor-pointer">
+          <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[var(--color-surface-secondary)]/45 border border-[var(--color-border)] cursor-pointer hover:border-[var(--color-border-strong)] transition-colors">
             <div>
-              <span className="text-[14px] font-medium text-[var(--color-text-primary)] block">
+              <span className="text-[14px] font-semibold text-[var(--color-text-primary)] block">
                 Auto-read questions aloud
               </span>
               <span className="text-[12px] text-[var(--color-text-secondary)]">
@@ -128,16 +157,16 @@ export default function SettingsPage() {
               type="checkbox"
               checked={settings.autoReadQuestions}
               onChange={(e) => updateSettings({ autoReadQuestions: e.target.checked })}
-              className="h-4 w-4 accent-[var(--color-primary)]"
+              className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
             />
           </label>
 
-          <div className="space-y-2">
+          <div className="p-4 rounded-xl bg-[var(--color-surface-secondary)]/45 border border-[var(--color-border)] space-y-2.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="speech-rate" className="text-[14px] font-medium text-[var(--color-text-primary)]">
+              <label htmlFor="speech-rate" className="text-[14px] font-semibold text-[var(--color-text-primary)]">
                 Speaking Speed
               </label>
-              <span className="text-[13px] font-semibold text-[var(--color-primary)]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--color-primary-light)] text-[13px] font-bold text-[var(--color-primary)]">
                 {Number(settings.speechRate).toFixed(2)}x
               </span>
             </div>
@@ -149,8 +178,13 @@ export default function SettingsPage() {
               step="0.05"
               value={settings.speechRate}
               onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}
-              className="w-full accent-[var(--color-primary)]"
+              className="w-full accent-[var(--color-primary)] cursor-pointer"
             />
+            <div className="flex justify-between text-[11px] font-medium text-[var(--color-text-muted)]">
+              <span>0.75x Slower</span>
+              <span>1.00x Natural</span>
+              <span>1.25x Faster</span>
+            </div>
           </div>
 
           {voices.length > 0 && (
@@ -169,7 +203,12 @@ export default function SettingsPage() {
             </Select>
           )}
 
-          <Button variant="secondary" onClick={handleTestVoice} disabled={!ttsSupported}>
+          <Button
+            variant="secondary"
+            className="rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/15 hover:bg-[#E2E5FE]"
+            onClick={handleTestVoice}
+            disabled={!ttsSupported}
+          >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
             Test Voice Playback
           </Button>

@@ -17,7 +17,7 @@ export function InterviewTopBar({
   onRequestEndInterview,
 }) {
   return (
-    <header className="sticky top-0 z-20 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
+    <header className="sticky top-0 z-20 bg-[var(--color-surface)]/95 backdrop-blur-xs border-b border-[var(--color-border)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <BrandLogo showSubtitle={false} size="sm" />
@@ -37,8 +37,8 @@ export function InterviewTopBar({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--color-surface-secondary)] text-[13px] font-medium text-[var(--color-text-primary)] tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-[var(--color-text-secondary)]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-surface-secondary)] border border-[var(--color-border)]/70 text-[13px] font-medium text-[var(--color-text-primary)] tabular-nums">
+            <Clock className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
             <span>{formatDuration(elapsedSeconds)}</span>
             <button
               type="button"
@@ -50,7 +50,7 @@ export function InterviewTopBar({
             </button>
           </div>
 
-          <Button variant="dangerOutline" size="sm" onClick={onRequestEndInterview}>
+          <Button variant="dangerOutline" size="sm" className="rounded-full" onClick={onRequestEndInterview}>
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">End Interview</span>
             <span className="sm:hidden">End</span>

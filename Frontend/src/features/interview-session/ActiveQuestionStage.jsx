@@ -196,14 +196,14 @@ export function ActiveQuestionStage({
       />
 
       {/* Question Card */}
-      <Card>
+      <Card className="border-[var(--color-primary)]/15">
         <CardContent className="p-6 sm:p-8 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-[12px] font-semibold tracking-wider uppercase text-[var(--color-primary)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--color-primary-light)] px-3 py-1 text-[12px] font-semibold tracking-wider uppercase text-[var(--color-primary)]">
               QUESTION {String(currentQuestion.questionOrder).padStart(2, '0')} /{' '}
               {String(session.totalQuestions).padStart(2, '0')}
             </span>
-            <span className="text-[12px] font-medium tracking-wide uppercase text-[var(--color-text-secondary)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--color-surface-secondary)] px-3 py-1 text-[12px] font-medium tracking-wide uppercase text-[var(--color-text-secondary)]">
               {currentQuestion.topic} · {currentQuestion.difficulty}
             </span>
           </div>
@@ -260,6 +260,7 @@ export function ActiveQuestionStage({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <Button
                 variant="secondary"
+                className="rounded-full"
                 onClick={handleSkipQuestion}
                 disabled={isBusy || isListening}
                 loading={skipQuestionMutation.isPending}
@@ -270,6 +271,7 @@ export function ActiveQuestionStage({
 
               <Button
                 size="lg"
+                className="rounded-full bg-gradient-to-r from-[#6C5BF4] to-[#4F46E5] hover:from-[#5B4FE9] hover:to-[#4338CA]"
                 onClick={handleSubmitAnswer}
                 disabled={isBusy || isListening || !transcript.trim()}
                 loading={submitAnswerMutation.isPending}

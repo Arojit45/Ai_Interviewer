@@ -73,6 +73,9 @@ describe('DashboardPage', () => {
     expect(await screen.findByText('Senior Java Engineer')).toBeInTheDocument();
     expect(await screen.findAllByText('86/100')).not.toHaveLength(0);
     expect(await screen.findByText('Expand on thread pinning edge cases')).toBeInTheDocument();
+    expect(screen.getByText('Best Score')).toBeInTheDocument();
+    expect(screen.getByText('Performance Overview')).toBeInTheDocument();
+    expect(screen.getByText('Topic-wise Performance')).toBeInTheDocument();
   });
 
   it('shows error state and retries on API failure', async () => {

@@ -110,7 +110,7 @@ export default function InterviewWorkspacePage() {
 
   if (sessionQuery.isLoading) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] p-6">
+      <div className="min-h-screen ambient-lavender-bg p-6">
         <div className="max-w-4xl mx-auto">
           <PageSkeleton />
         </div>
@@ -120,7 +120,7 @@ export default function InterviewWorkspacePage() {
 
   if (sessionQuery.isError || !session) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] p-6">
+      <div className="min-h-screen ambient-lavender-bg p-6">
         <div className="max-w-3xl mx-auto space-y-4">
           <ErrorState
             title="Could not load interview session"
@@ -139,7 +139,7 @@ export default function InterviewWorkspacePage() {
 
   if (session.status === SESSION_STATUS.CREATED) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-6">
+      <div className="min-h-screen ambient-lavender-bg flex items-center justify-center p-6">
         <Card className="max-w-lg w-full">
           <CardContent className="p-8 text-center space-y-5">
             <h1 className="text-[24px] font-bold text-[var(--color-text-primary)]">
@@ -150,11 +150,12 @@ export default function InterviewWorkspacePage() {
               {session.selectedTopics.join(', ')}
             </p>
             <div className="flex items-center justify-center gap-3">
-              <Button variant="secondary" onClick={() => navigate('/dashboard')}>
+              <Button variant="secondary" className="rounded-full" onClick={() => navigate('/dashboard')}>
                 Back
               </Button>
               <Button
                 size="lg"
+                className="rounded-full bg-gradient-to-r from-[#6C5BF4] to-[#4F46E5] hover:from-[#5B4FE9] hover:to-[#4338CA]"
                 loading={startSessionMutation.isPending}
                 onClick={() => startSessionMutation.mutate()}
               >
@@ -170,7 +171,7 @@ export default function InterviewWorkspacePage() {
 
   if (session.status === SESSION_STATUS.CANCELLED) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-6">
+      <div className="min-h-screen ambient-lavender-bg flex items-center justify-center p-6">
         <Card className="max-w-lg w-full">
           <CardContent className="p-8 text-center space-y-4">
             <h1 className="text-[22px] font-bold text-[var(--color-text-primary)]">
@@ -194,7 +195,7 @@ export default function InterviewWorkspacePage() {
   const displayQuestionNum = Math.min(session.currentQuestionIndex + 1, session.totalQuestions);
 
   return (
-    <div className="min-h-screen bg-[var(--color-background)] flex flex-col">
+    <div className="min-h-screen ambient-lavender-bg flex flex-col">
       <InterviewTopBar
         targetRole={session.targetRole}
         currentNumber={displayQuestionNum}
