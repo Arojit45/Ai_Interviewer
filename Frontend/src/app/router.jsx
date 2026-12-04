@@ -1,0 +1,49 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from '../components/layout/AppLayout';
+import { PageSkeleton } from '../components/feedback/Skeleton';
+
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'));
+const InterviewSetupPage = lazy(() => import('../features/interview-setup/InterviewSetupPage'));
+const InterviewWorkspacePage = lazy(
+  () => import('../features/interview-session/InterviewWorkspacePage')
+);
+const ReportPage = lazy(() => import('../features/interview-report/ReportPage'));
+const InterviewHistoryPage = lazy(
+  () => import('../features/interview-history/InterviewHistoryPage')
+);
+const PerformancePage = lazy(() => import('../features/performance/PerformancePage'));
+const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
+
+function RouteLoader() {
+  return (
+    <div className="max-w-5xl mx-auto p-6">
+      <PageSkeleton />
+    </div>
+  );
+}
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/setup" element={<InterviewSetupPage />} />
+            <Route path="/history" element={<InterviewHistoryPage />} />
+            <Route path="/performance" element={<PerformancePage />} />
+            <Route path="/reports/:sessionId" element={<ReportPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+
+          {/* Distraction-free interview room */}
+          <Route path="/interview/:sessionId" element={<InterviewWorkspacePage />} />
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
