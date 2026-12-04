@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    show-sql: false
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+app:
+  security:
+    allow-default-demo-candidate: true
+  gemini:
+    mock-fallback-enabled: true
+
+logging:
+  level:
+    com.getsetskilled.mockinterview: DEBUG
